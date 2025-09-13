@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <title>{% block title %}{% endblock %} | Just_Aleakhue</title>
+    
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+        }
+        
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Logo animation */
+        .logo-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .logo-hover:hover {
+            transform: rotate(-5deg) scale(1.05);
+        }
+        
+        /* Navigation now has a solid background */
+        .nav-solid {
+            background-color: white; /* Changed from semi-transparent */
+        }
+        
+        /* Mobile menu is now a solid background from the right */
+        .mobile-menu-right {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            height: 100vh;
+            width: 300px;
+            background: #f9fafb; /* Changed from rgba with blur */
+            border-left: 1px solid #e5e7eb; /* Adjusted border color */
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 60;
+            overflow-y: auto;
+        }
+        
+        .mobile-menu-right.open {
+            right: 0;
+        }
+        
+        /* Overlay for mobile menu */
+        .mobile-menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 50;
+        }
+        
+        .mobile-menu-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Button gradient animation */
+        .btn-gradient {
+            background: linear-gradient(135deg, #10b981, #059669);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-gradient::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-gradient:hover::before {
+            left: 100%;
+        }
+        
+        /* Footer gradient */
+        .footer-gradient {
+            background: linear-gradient(135deg, #1f2937, #374151);
+        }
+        
+        /* Social icon hover effect */
+        .social-icon {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .social-icon:hover {
+            transform: translateY(-2px) rotate(5deg);
+            filter: drop-shadow(0 8px 16px rgba(16, 185, 129, 0.3));
+        }
+        
+        /* Main content fade in */
+        .content-fade {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Mobile menu items animation */
+        .mobile-menu-item {
+            opacity: 0;
+            transform: translateX(30px);
+            animation: slideInRight 0.3s ease forwards;
+            background: #f1f5f9; /* Changed from rgba with blur */
+            border: 1px solid #e2e8f0; /* Adjusted border color */
+        }
+        
+        .mobile-menu-item:hover {
+            background: #e2e8f0; /* Adjusted hover color */
+            border-color: #cbd5e1; /* Adjusted border color */
+        }
+        
+        .mobile-menu-item:nth-child(1) { animation-delay: 0.1s; }
+        .mobile-menu-item:nth-child(2) { animation-delay: 0.2s; }
+        .mobile-menu-item:nth-child(3) { animation-delay: 0.3s; }
+        .mobile-menu-item:nth-child(4) { animation-delay: 0.4s; }
+        
+        @keyframes slideInRight {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        /* Enhanced menu title and close button for transparency */
+        .menu-header {
+            background: #f1f5f9; /* Changed from rgba with blur */
+            border: 1px solid #e2e8f0; /* Adjusted border color */
+            border-radius: 12px;
+        }
+        
+        .close-button {
+            background: #f1f5f9; /* Changed from rgba with blur */
+            border: 1px solid #e2e8f0; /* Adjusted border color */
+        }
+        
+        .close-button:hover {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen flex flex-col rounded-xl">
+    {% load static %}
+    
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenuOverlay" class="mobile-menu-overlay" onclick="closeMobileMenu()"></div>
+    
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 nav-solid bg-white border-b border-gray-200 shadow-sm" 
+         x-data="{ mobileMenuOpen: false }">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 lg:h-20">
+                
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <a href="/" class="block">
+                        <img src="{% static 'img/logo.png' %}" 
+                             alt="Just_Aleakhue Photography" 
+                             class="h-10 w-auto sm:h-12 lg:h-14 logo-hover">
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-6 lg:space-x-8">
+                    <!-- Social Media Link -->
+                    <a class="social-icon text-gray-600 hover:text-emerald-600" 
+                       aria-label="Visit Shotby.just_aleakhue Instagram" 
+                       href="https://www.instagram.com/shotby.just_aleakhue/" 
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        <svg viewBox="0 0 448 512" class="h-6 w-6 lg:h-7 lg:w-7">
+                            <path fill="currentColor"
+                                d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6-7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z">
+                            </path>
+                        </svg>
+                    </a>
+                    
+                    <!-- Gallery Button -->
+                    <a href="{% url 'photography:Photogallery' %}">
+                        <button class="btn-gradient hover:shadow-lg hover:shadow-emerald-500/25 transform hover:-translate-y-0.5 transition-all duration-300 px-6 py-2.5 lg:px-8 lg:py-3 text-sm lg:text-base font-semibold text-white rounded-xl italic relative overflow-hidden">
+                            <span class="relative z-10">Gallery</span>
+                        </button>
+                    </a>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button onclick="toggleMobileMenu()" 
+                            class="p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors duration-200"
+                            aria-label="Toggle mobile menu"
+                            id="mobileMenuToggle">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" id="menuIcon">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                        <svg class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" id="closeIcon">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Navigation Menu (Right Sidebar) - SOLID -->
+    <div id="mobileMenu" class="mobile-menu-right">
+        <div class="p-6">
+            <!-- Close button -->
+            <div class="menu-header flex justify-between items-center mb-8 p-4">
+                <h2 class="text-xl font-semibold text-gray-800">Menu</h2>
+                <button onclick="closeMobileMenu()" 
+                        class="close-button p-2 rounded-md text-gray-600 hover:text-red-600 transition-colors duration-200">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Menu Items -->
+            <div class="space-y-4">
+                <!-- Mobile Gallery Button -->
+                <a href="{% url 'photography:Photogallery' %}" 
+                   class="mobile-menu-item flex items-center px-4 py-3 rounded-lg text-base font-semibold text-gray-800 hover:text-emerald-600 transition-all duration-200 group">
+                    <svg class="h-5 w-5 mr-3 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    Gallery
+                </a>
+                
+                <!-- Mobile About Button -->
+                <a href="{% url 'photography:about' %}" 
+                   class="mobile-menu-item flex items-center px-4 py-3 rounded-lg text-base font-semibold text-gray-800 hover:text-emerald-600 transition-all duration-200 group">
+                    <svg class="h-5 w-5 mr-3 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    About
+                </a>
+                
+                <!-- Mobile Contact Button -->
+                <a href="{% url 'photography:contact' %}" 
+                   class="mobile-menu-item flex items-center px-4 py-3 rounded-lg text-base font-semibold text-gray-800 hover:text-emerald-600 transition-all duration-200 group">
+                    <svg class="h-5 w-5 mr-3 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                    Contact
+                </a>
+                
+                <!-- Mobile Social Link -->
+                <a href="https://www.instagram.com/shotby.just_aleakhue/" 
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="mobile-menu-item flex items-center px-4 py-3 rounded-lg text-base font-medium text-gray-800 hover:text-emerald-600 transition-all duration-200 group">
+                    <svg viewBox="0 0 448 512" class="h-5 w-5 mr-3 group-hover:scale-110 transition-transform duration-200">
+                        <path fill="currentColor"
+                            d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6-7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z">
+                        </path>
+                    </svg>
+                    Instagram
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        <div class="content-fade max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-gradient mt-auto rounded-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Navigation Links -->
+                <div class="space-y-4">
+                    <nav class="space-y-3">
+                        <a href="{% url 'photography:about' %}" 
+                           class="block text-emerald-400 hover:text-emerald-300 transition-colors duration-200 hover:translate-x-1 transform">
+                            About
+                        </a>
+                        <a href="{% url 'photography:Photogallery' %}" 
+                           class="block text-emerald-400 hover:text-emerald-300 transition-colors duration-200 hover:translate-x-1 transform">
+                            Gallery
+                        </a>
+                        <a href="{% url 'photography:contact' %}" 
+                           class="block text-emerald-400 hover:text-emerald-300 transition-colors duration-200 hover:translate-x-1 transform">
+                            Contact Us
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Social Media -->
+                <div class="space-y-4">
+                    <h3 class="text-lg font-semibold text-white mb-4">Follow Me</h3>
+                    <a href="https://www.instagram.com/shotby.just_aleakhue/" 
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="inline-flex items-center text-emerald-400 hover:text-emerald-300 transition-all duration-200 hover:translate-x-1 transform group">
+                        <svg viewBox="0 0 448 512" class="h-5 w-5 mr-2 group-hover:scale-110 transition-transform duration-200">
+                            <path fill="currentColor"
+                                d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6-7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z">
+                            </path>
+                        </svg>
+                        @shotby.just_aleakhue
+                    </a>
+                </div>
+
+                <!-- Copyright -->
+                <div class="md:col-span-2 lg:col-span-1 lg:text-right">
+                    <div class="text-gray-400 text-sm">
+                        <p>&copy; 2025 Just_Aleakhue Photography</p>
+                        <p class="mt-1">All rights reserved</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scroll to top button -->
+    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" 
+            class="fixed bottom-4 right-4 bg-emerald-600 hover:bg-emerald-700 text-white p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-110 z-50"
+            style="display: none;"
+            id="scrollTopBtn">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <script>
+        // Mobile menu functions
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('mobileMenuOverlay');
+            const menuIcon = document.getElementById('menuIcon');
+            const closeIcon = document.getElementById('closeIcon');
+            
+            mobileMenu.classList.toggle('open');
+            overlay.classList.toggle('open');
+            
+            // Toggle icons
+            if (mobileMenu.classList.contains('open')) {
+                menuIcon.classList.add('hidden');
+                closeIcon.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // Prevent scrolling
+            } else {
+                menuIcon.classList.remove('hidden');
+                closeIcon.classList.add('hidden');
+                document.body.style.overflow = ''; // Re-enable scrolling
+            }
+        }
+        
+        function closeMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('mobileMenuOverlay');
+            const menuIcon = document.getElementById('menuIcon');
+            const closeIcon = document.getElementById('closeIcon');
+            
+            mobileMenu.classList.remove('open');
+            overlay.classList.remove('open');
+            menuIcon.classList.remove('hidden');
+            closeIcon.classList.add('hidden');
+            document.body.style.overflow = ''; // Re-enable scrolling
+        }
+
+        // Show/hide scroll to top button
+        window.addEventListener('scroll', function() {
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+            if (window.pageYOffset > 300) {
+                scrollTopBtn.style.display = 'block';
+            } else {
+                scrollTopBtn.style.display = 'none';
+            }
+        });
+
+        // Close mobile menu on escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeMobileMenu();
+            }
+        });
+        
+        // Close mobile menu when clicking on navigation links (for better UX)
+        document.querySelectorAll('.mobile-menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                setTimeout(closeMobileMenu, 150); // Small delay for visual feedback
+            });
+        });
+    </script>
+</body>
+</html>

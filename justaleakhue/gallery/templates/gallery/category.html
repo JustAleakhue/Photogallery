@@ -1,0 +1,405 @@
+{% extends 'photography/base.html' %}
+
+{% block title %}Category: {{ category.name }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-4 md:py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Header Section with Back Button -->
+        <div class="mb-6 md:mb-8">
+            <!-- Back Button - Positioned for both mobile and desktop -->
+            <div class="relative mb-6">
+                <button onclick="goBack()" 
+                       class="inline-flex items-center px-3 py-2 md:px-4 md:py-2 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 text-gray-700 hover:text-emerald-600 font-medium group">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-5 md:w-5 mr-1 md:mr-2 group-hover:-translate-x-1 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                    <span class="text-sm md:text-base">Back</span>
+                </button>
+            </div>
+
+            <!-- Category Title -->
+            <div class="text-center">
+                <h1 class="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-800 mb-2">
+                    {{ category.name }}
+                </h1>
+                <div class="w-16 md:w-24 h-1 bg-emerald-500 mx-auto rounded-full mb-4"></div>
+                <p class="text-base md:text-lg text-gray-600 max-w-2xl mx-auto px-4">
+                    Explore stunning photograph{{ photos_in_category|length|pluralize }} in this collection
+                </p>
+            </div>
+        </div>
+
+        <!-- Photo Gallery -->
+        <div class="bg-white rounded-2xl shadow-xl p-4 md:p-6 lg:p-8">
+            {% if photos_in_category %}
+                <!-- Responsive Grid Layout -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4 lg:gap-6">
+                    {% for photo in photos_in_category %}
+                        <div class="photo-container group cursor-pointer" onclick="openModal('{{ photo.image.url }}', '{{ photo.name|escapejs }}')">
+                            <div class="aspect-square overflow-hidden rounded-xl bg-gray-200 shadow-md hover:shadow-xl transition-all duration-300 transform hover:scale-105 hover:-translate-y-1">
+                                <img 
+                                    src="{{ photo.image.url }}" 
+                                    alt="{{ photo.name }}" 
+                                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                    loading="lazy"
+                                >
+                                <!-- Overlay -->
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl flex items-end">
+                                    <div class="p-3 text-white">
+                                        <p class="text-sm font-medium truncate">{{ photo.name }}</p>
+                                        <p class="text-xs opacity-75">Click to view</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <!-- Empty State -->
+                <div class="text-center py-16">
+                    <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">No photos yet</h3>
+                    <p class="text-gray-500">Photos will appear here when they're added to this category.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Back to Gallery Button -->
+        <div class="text-center mt-8">
+            <a href="{% url 'photography:Photogallery' %}" 
+               class="inline-flex items-center px-4 py-2 md:px-6 md:py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl text-sm md:text-base">
+                <svg class="w-4 h-4 md:w-5 md:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Gallery
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Modal for Enlarged Image - FIXED -->
+<div id="photoModal" class="fixed inset-0 z-50 hidden">
+    <!-- Dark Backdrop -->
+    <div class="absolute inset-0 backdrop-blur-lg bg-black/50 transition-all duration-300" onclick="closeModal()"></div>
+
+    
+    <!-- Modal Content - Full Screen -->
+    <div class="relative flex items-center justify-center w-full h-full p-4 rounded-lg backdrop-blur-lg">
+        <!-- Image Container - No white background, fills available space -->
+        <div class="relative w-full h-full flex items-center justify-center">
+            
+            <!-- Modal Header - Floating over image -->
+            <div class="absolute top-4 left-4 right-4 z-10 flex justify-between items-start">
+                <div class="text-white bg-black/30 backdrop-blur-sm rounded-lg px-4 py-2">
+                    <h3 id="modalTitle" class="text-lg font-semibold mb-1"></h3>
+                </div>
+                
+                <!-- Control Buttons -->
+                <div class="absolute top-4 right-4 z-10">
+                    <!-- Close Button -->
+                    <button onclick="closeModal()" class="p-2 bg-black/30 backdrop-blur-sm rounded-full hover:bg-black/50 transition-colors duration-200">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Main Image - Centers in available space -->
+            <img id="modalImage" src="" alt="" class="max-w-full max-h-full object-contain rounded-2xl">
+            
+            <!-- Navigation Arrows -->
+            <button id="prevBtn" onclick="navigatePhoto(-1)" class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black/30 hover:bg-black/60 text-white p-3 rounded-full transition-all duration-200 backdrop-blur-sm">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+            </button>
+            
+            <button id="nextBtn" onclick="navigatePhoto(1)" class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black/30 hover:bg-black/60 text-white p-3 rounded-full transition-all duration-200 backdrop-blur-sm">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Spinner -->
+<div id="loadingSpinner" class="fixed inset-0 bg-black/50 flex items-center justify-center z-60 hidden">
+    <div class="bg-white rounded-lg p-6 shadow-xl">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600 mx-auto"></div>
+        <p class="mt-3 text-gray-600">Loading image...</p>
+    </div>
+</div>
+
+<style>
+/* Enhanced backdrop blur support */
+#photoModal .absolute.inset-0 {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+/* Fallback for browsers that don't support backdrop-filter */
+@supports not (backdrop-filter: blur(16px)) {
+    #photoModal .absolute.inset-0 {
+        background: rgba(0, 0, 0, 0.8);
+    }
+}
+
+/* Enhanced photo container styles */
+.photo-container {
+    position: relative;
+}
+
+/* Smooth image loading */
+.photo-container img {
+    transition: opacity 0.3s ease;
+}
+
+.photo-container img[loading="lazy"] {
+    opacity: 0;
+}
+
+.photo-container img.loaded {
+    opacity: 1;
+}
+
+/* Modal animations */
+.modal-enter {
+    animation: modalFadeIn 0.3s ease-out forwards;
+}
+
+.modal-exit {
+    animation: modalFadeOut 0.3s ease-in forwards;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes modalFadeOut {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+}
+
+/* Remove any white backgrounds from modal */
+#photoModal .relative {
+    background: transparent !important;
+}
+
+/* Ensure image takes maximum available space without borders */
+#modalImage {
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100vh - 2rem);
+    background: transparent;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+    }
+    
+    #modalImage {
+        max-width: calc(100vw - 1rem);
+        max-height: calc(100vh - 1rem);
+    }
+    
+    /* Adjust button positions for mobile */
+    #prevBtn, #nextBtn {
+        padding: 0.75rem;
+    }
+    
+    /* Make header more compact on mobile */
+    .absolute.top-4.left-4.right-4 .bg-black\/40 {
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .grid {
+        grid-template-columns: repeat(1, 1fr);
+    }
+    
+    /* Stack header elements on very small screens */
+    .absolute.top-4.left-4.right-4 {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+</style>le>
+
+<script>
+    // Photo data for navigation
+    let currentPhotos = [
+        {% for photo in photos_in_category %}
+        {
+            url: "{{ photo.image.url|escapejs }}",
+            name: "{{ photo.name|escapejs }}"
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    let currentPhotoIndex = 0;
+    
+    // Back button functionality
+    function goBack() {
+        // Check if there's a previous page in history
+        if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            // Fallback to gallery page if no history
+            window.location.href = "{% url 'photography:Photogallery' %}";
+        }
+    }
+    
+    // Open modal with enhanced functionality
+    function openModal(imageSrc, imageName) {
+        const modal = document.getElementById('photoModal');
+        const modalImage = document.getElementById('modalImage');
+        const modalTitle = document.getElementById('modalTitle');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        
+        // Find current photo index
+        currentPhotoIndex = currentPhotos.findIndex(photo => photo.url === imageSrc);
+        
+        // Show loading spinner
+        loadingSpinner.classList.remove('hidden');
+        
+        // Preload image
+        const img = new Image();
+        img.onload = function() {
+            modalImage.src = imageSrc;
+            modalTitle.textContent = imageName;
+            
+            // Hide loading spinner and show modal
+            loadingSpinner.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('modal-enter');
+            
+            // Prevent body scrolling
+            document.body.style.overflow = 'hidden';
+        };
+        
+        img.onerror = function() {
+            loadingSpinner.classList.add('hidden');
+            alert('Failed to load image. Please try again.');
+        };
+        
+        img.src = imageSrc;
+    }
+    
+    // Close modal
+    function closeModal() {
+        const modal = document.getElementById('photoModal');
+        modal.classList.add('modal-exit');
+        
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            modal.classList.remove('modal-enter', 'modal-exit');
+            document.body.style.overflow = '';
+        }, 300);
+    }
+    
+    // Navigate between photos
+    function navigatePhoto(direction) {
+        if (currentPhotos.length === 0) return;
+        
+        currentPhotoIndex += direction;
+        
+        if (currentPhotoIndex >= currentPhotos.length) {
+            currentPhotoIndex = 0;
+        } else if (currentPhotoIndex < 0) {
+            currentPhotoIndex = currentPhotos.length - 1;
+        }
+        
+        const currentPhoto = currentPhotos[currentPhotoIndex];
+        const modalImage = document.getElementById('modalImage');
+        
+        // Fade out current image
+        modalImage.style.opacity = '0.5';
+        
+        // Load new image
+        const img = new Image();
+        img.onload = function() {
+            modalImage.src = currentPhoto.url;
+            modalImage.style.opacity = '1';
+        };
+        img.src = currentPhoto.url;
+    }
+    
+    // Keyboard navigation
+    document.addEventListener('keydown', function(event) {
+        const modal = document.getElementById('photoModal');
+        if (!modal.classList.contains('hidden')) {
+            switch(event.key) {
+                case 'Escape':
+                    closeModal();
+                    break;
+                case 'ArrowLeft':
+                    navigatePhoto(-1);
+                    break;
+                case 'ArrowRight':
+                    navigatePhoto(1);
+                    break;
+            }
+        }
+    });
+    
+    // Lazy loading for images
+    document.addEventListener('DOMContentLoaded', function() {
+        const images = document.querySelectorAll('img[loading="lazy"]');
+        
+        images.forEach(img => {
+            img.addEventListener('load', function() {
+                this.classList.add('loaded');
+            });
+        });
+    });
+    
+    // Touch/swipe support for mobile
+    let touchStartX = 0;
+    let touchEndX = 0;
+    
+    document.getElementById('photoModal').addEventListener('touchstart', function(event) {
+        touchStartX = event.changedTouches[0].screenX;
+    });
+    
+    document.getElementById('photoModal').addEventListener('touchend', function(event) {
+        touchEndX = event.changedTouches[0].screenX;
+        handleSwipe();
+    });
+    
+    function handleSwipe() {
+        const swipeThreshold = 50;
+        const swipeDistance = touchEndX - touchStartX;
+        
+        if (Math.abs(swipeDistance) > swipeThreshold) {
+            if (swipeDistance > 0) {
+                navigatePhoto(-1); // Swipe right - previous image
+            } else {
+                navigatePhoto(1);  // Swipe left - next image
+            }
+        }
+    }
+</script>
+
+{% endblock %}

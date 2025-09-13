@@ -1,0 +1,283 @@
+{% extends 'photography/base.html' %}
+
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+
+<style>
+    /* Hero section styling */
+    .hero-text {
+        background: linear-gradient(135deg, #023d1b 0%, #151515 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-align: center;
+        font-size: clamp(1rem, 2.5vw, 1.125rem);
+        line-height: 1.7;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    /* Photo container styling */
+    .photo {
+        width: 100%;
+        aspect-ratio: 4/3;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        border-radius: 12px;
+        position: relative;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: inherit;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .photo:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 25px 50px -12px rgba(3, 115, 80, 0.25);
+    }
+
+    .photo:hover img {
+        transform: scale(1.1);
+    }
+
+    /* Photo overlay for better hover effect */
+    .photo::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, rgba(4, 124, 82, 0.1), rgba(75, 162, 126, 0.1));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        border-radius: inherit;
+    }
+
+    .photo:hover::after {
+        opacity: 1;
+    }
+
+    /* Section styling */
+    .section-card {
+        background: linear-gradient(145deg, #f8fcfb, #e2e8f0);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: clamp(1.5rem, 4vw, 3rem);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Category button styling */
+    .category-btn {
+        background: linear-gradient(135deg, #27bf82 0%, #25b77c 100%);
+        border: none;
+        border-radius: 16px;
+        padding: clamp(0.75rem, 2vw, 1.25rem);
+        width: 100%;
+        color: white;
+        font-weight: 600;
+        font-style: italic;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(5, 112, 73, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .category-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+    }
+
+    .category-btn:hover::before {
+        left: 100%;
+    }
+
+    .category-btn:hover {
+        transform: translateY(-4px) scale(1.02);
+        box-shadow: 0 8px 25px rgba(3, 119, 79, 0.4);
+        background: linear-gradient(135deg, #00674f 0%, #00674f 100%);
+    }
+
+    /* Responsive grid layouts */
+    .photo-grid {
+        display: grid;
+        gap: clamp(1rem, 2.5vw, 2rem);
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+
+    .category-grid {
+        display: grid;
+        gap: clamp(1rem, 2.5vw, 1.5rem);
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+
+    /* Mobile optimizations */
+    @media (max-width: 640px) {
+        .photo-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        
+        .category-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .photo {
+            aspect-ratio: 1;
+        }
+    }
+
+    /* Tablet optimizations */
+    @media (min-width: 641px) and (max-width: 1024px) {
+        .photo-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .category-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    /* Desktop optimizations */
+    @media (min-width: 1025px) {
+        .photo-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        
+        .category-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    /* Section headers */
+    .section-title {
+        font-size: clamp(1.5rem, 4vw, 2rem);
+        font-style: italic;
+        font-weight: 600;
+        text-align: center;
+        margin-bottom: clamp(1.5rem, 3vw, 2rem);
+        background: linear-gradient(135deg, #216755, #375145);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* Animation for page load */
+    .fade-in {
+        opacity: 0;
+        transform: translateY(30px);
+        animation: fadeInUp 0.8s ease forwards;
+    }
+
+    .fade-in:nth-child(1) { animation-delay: 0.1s; }
+    .fade-in:nth-child(2) { animation-delay: 0.3s; }
+    .fade-in:nth-child(3) { animation-delay: 0.5s; }
+
+    @keyframes fadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Improved mobile spacing */
+    .container-padding {
+        padding: clamp(1rem, 4vw, 2rem);
+    }
+</style>
+
+<!-- Hero Section -->
+<div class="container-padding fade-in">
+    <div class="text-center mb-8 lg:mb-12">
+        <p class="hero-text font-medium">
+            Photography is like a window to the soul of the world, offering us glimpses into different perspectives, cultures, and emotions. It's a journey of exploration and self-discovery, where every image tells a unique story and invites us to see the world through a new lens.
+        </p>
+    </div>
+</div>
+
+<!-- Featured Photos Section -->
+<div class="container-padding mb-8 fade-in">
+    <div class="section-card">
+        <h2 class="section-title">Just Keep Shooting!</h2>
+        
+        <div class="photo-grid">
+            {% for category in categories %}
+                {% with category_photo=category.photos.first %}
+                    {% if category_photo %}
+                        <div class="group">
+                            <a href="{% url 'gallery:detail' category_photo.id %}" class="block">
+                                <div class="photo">
+                                    <img src="{{ category_photo.image.url }}" alt="{{ category_photo.name }}" loading="lazy">
+                                </div>
+                                <div class="mt-3 text-center">
+                                    <p class="text-sm font-medium text-gray-700 group-hover:text-emerald-600 transition-colors duration-200">
+                                        {{ category_photo.name|truncatechars:30 }}
+                                    </p>
+                                </div>
+                            </a>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Categories Section -->
+<div class="container-padding fade-in">
+    <div class="section-card">
+        <h2 class="section-title">Explore Categories</h2>
+
+        <div class="category-grid">
+            {% for category in categories %}
+                <div class="group">
+                    <a href="{% url 'gallery:category' category.id %}" class="block">
+                        <button class="category-btn">
+                            <span class="relative z-10">{{ category.name }}</span>
+                        </button>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Loading indicator for images -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const images = document.querySelectorAll('img[loading="lazy"]');
+        
+        images.forEach(img => {
+            img.addEventListener('load', function() {
+                this.style.opacity = '1';
+            });
+            
+            // Add loading placeholder
+            img.style.opacity = '0';
+            img.style.transition = 'opacity 0.3s ease';
+        });
+    });
+</script>
+
+{% endblock %}
+
+
+
+
